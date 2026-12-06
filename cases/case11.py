@@ -1,0 +1,16 @@
+def build(c):
+    S = c.sh("11-unslop-log.py"); log = f"{c.rdir}/unslop-log.tsv"
+    cap = c.write("caption-intro.txt", "Three taps. One song. Done.\n"); notes = c.write("unslop-notes-intro.txt", "unslop pass: removed 'seamlessly', shortened line 2; no other change\n")
+    cap2 = c.write("caption-late.txt", "Practice smarter.\n"); notes2 = c.write("unslop-notes-late.txt", "nothing to change\n")
+    rep = c.write("rep-ok.md", f"Done. Caption: {cap}\nunslop log: yes (see log)\n")
+    c.step(f"python3 -B {S} record {cap} --notes {notes} --log {log}")
+    c.run("pass", "caption has a wrapper log entry for its current contents; report allowed", f"python3 -B {S} check --report {rep} --log {log}", "zero")
+    c.run("pass", "report names no copy files and does not claim unslop", f"python3 -B {S} check --report {c.write('rep-nocopy.md', 'Edited the mock. No text.')} --log {log}", "zero")
+    rep2 = c.write("rep-nolog.md", f"Done. Caption: {cap2}\n")
+    c.run("fail", "caption with NO log entry", f"python3 -B {S} check --report {rep2} --log {log}", "nonzero")
+    c.run("fail", "hand-typed 'unslop ran' with no copy file and no log", f"python3 -B {S} check --report {c.write('rep-typed.md', 'All done. unslop: yes, ran it on everything.')} --log {log}", "nonzero")
+    cap3 = c.write("caption-edited.txt", "Original line.\n"); n3 = c.write("n3.txt", "nothing to change\n")
+    c.step(f"python3 -B {S} record {cap3} --notes {n3} --log {log}")
+    with open(cap3, "a") as fh: fh.write("Added after unslop.\n")
+    c.run("fail", "caption edited AFTER its log entry (sha256 differs)", f"python3 -B {S} check --copy {cap3} --log {log}", "nonzero")
+    c.run("fail", "record without a notes file is refused", f"python3 -B {S} record {cap2} --log {log}", "nonzero")

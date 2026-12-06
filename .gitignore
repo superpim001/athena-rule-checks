@@ -1,0 +1,13 @@
+# Local / generated — not part of the import
+fixtures/
+proof/
+logs/
+state/
+fakenet.safetensors
+__pycache__/
+*.pyc
+
+# Any .mp4 / .wav stays out. Also leave out any .png over 1 MB
+# (gitignore cannot filter by size; no such png is in this import set).
+*.mp4
+*.wav

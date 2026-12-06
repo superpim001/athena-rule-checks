@@ -1,0 +1,15 @@
+import re
+def build(c):
+    S = c.sh("04-video-mix-gate.py"); clean = c.fx("video/clean-bt709.mp4"); jump = c.fx("video/jump-bt709.mp4")
+    bed, voice = c.fx("audio/bed.wav"), c.fx("audio/voice.wav")
+    r = c.run("pass", "clean mp4 -> check-video.py ALL PASS", f"python3 -B {S} video {clean}", "zero")
+    log = re.search(r"^log: (\S+)", r.stdout, re.M).group(1)
+    r2 = c.run("pass", "bed+voice mix with house defaults lands on -14 LUFS / TP <= -1", f"python3 -B {S} mix --bed {bed} --voice {voice} --out {c.art}/mix-good.wav", "zero")
+    mlog = re.search(r"^log: (\S+)", r2.stdout, re.M).group(1)
+    rep = c.write("report-with-evidence.md", f"delivered clean.mp4\nvideo log: {log}\nmix log: {mlog}\n")
+    c.run("pass", "report cites wrapper logs that match the exact mp4 (sha256)", f"python3 -B {S} report {rep} --video --file {clean}", "zero")
+    c.run("fail", "mp4 with a frame jump -> check-video.py FAIL", f"python3 -B {S} video {jump}", "nonzero")
+    c.run("fail", "mix pushed to -9 LUFS / TP -0.2 is blocked by the house re-measure", f"python3 -B {S} mix --bed {bed} --voice {voice} --out {c.art}/mix-hot.wav -- --lufs -9 --tp -0.2", "nonzero")
+    bad = c.write("report-no-evidence.md", "delivered the final mp4 and the mix; it looks good.\n")
+    c.run("fail", "report with no tool evidence is rejected", f"python3 -B {S} report {bad} --video --mix", "nonzero")
+    c.run("fail", "log from a different file is rejected (jump.mp4 vs clean.mp4 log)", f"python3 -B {S} report {rep} --video --file {jump}", "nonzero")
