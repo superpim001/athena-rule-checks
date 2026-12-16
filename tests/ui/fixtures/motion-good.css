@@ -1,0 +1,6 @@
+.btn{transition:transform 160ms ease-out, opacity 160ms ease-out}
+.btn:active{transform:scale(0.96)}
+.pop{animation:pop 200ms cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.spinner{animation:spin 1s linear infinite}
+.modal{transition:transform 400ms ease-out} /* modal: documented exception */

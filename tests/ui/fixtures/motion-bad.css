@@ -1,0 +1,5 @@
+.a{transition:all 200ms ease-out}
+.b{transition:opacity 500ms ease-out}
+.c{transition:transform 200ms ease-in}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+.d{transition:width 200ms ease-out}

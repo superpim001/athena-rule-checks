@@ -11,3 +11,6 @@ __pycache__/
 # (gitignore cannot filter by size; no such png is in this import set).
 *.mp4
 *.wav
+
+# ui-skills checks: chrome profile used by tests
+tests/ui/work/

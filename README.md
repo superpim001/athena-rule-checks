@@ -32,3 +32,20 @@ Run all cases for an item again: `python3 -B run_proofs.py <new-run-id> <item nu
 - Item 13: `rows` on the whole real idea-ledger flags 46 existing rows (37 use other wording such as "pass, opt-in", 9 have no file path in the landing cell). Use `--rows-from <first new row>` going forward. See proof/13-info-real-ledger-all-rows.r2.txt.
 - Item 12: the "yes clears a flagged line" path is proven only up to the chat-index lookup (no real Jose quote naming a paid tool exists to test it with).
 - These are nets and format checks. A bot can skip running them. Taste is not checked anywhere.
+
+## ui-skills checks (ui/, branch ui-skills-checks, 2026-12-16; waits on Jose's yes)
+
+From the ui-skills.com review, Jose via MOMO: "All 13 (skip decks)". Dependency-free: Node 24 (built-in fetch + WebSocket) driving the box's headless Chrome over CDP, and python3 stdlib. Same exit codes: 0 PASS, 1 BLOCK, 2 usage. Read only; nothing deletes. Chrome's profile goes in `$UI_CHECK_WORK` (default /tmp/athena-ui-checks/chrome-profile) and is reused.
+
+| # | script | what it blocks | idea |
+|---|---|---|---|
+| 17 | ui/17-contrast-check.mjs <url> | visible text under WCAG AA (4.5:1, 3:1 large); text over an image prints NEEDS-A-PERSON | 1, 7 |
+| 18 | ui/18-tap-target-check.mjs <url> | controls under 44x44 px (links inside sentences exempt) | 6, 7 |
+| 19 | ui/19-focus-style-check.mjs <url> | a control reached by Tab with no visible change (outline none and nothing else) | 7 |
+| 20 | ui/20-overflow-check.mjs <url> | sideways scroll, elements past the edge, text cut with no ellipsis, at 320 and 390, as loaded and with long strings | 6 |
+| 21 | ui/21-motion-lint.py <files/folders> | transition: all, UI motion over 300 ms, ease-in, scale(0); layout-property transitions are notes | 9 |
+| 22 | ui/22-caption-safe-zone.py <boxes.json> | 9:16 text outside 13-80% height, in the right 140 px lane of the lower half, two big embeds at once | 12 |
+| 23 | ui/23-type-scale-check.mjs <url> | visible text under 12 px; off-scale sizes and more than 7 sizes are notes | 1, 6 |
+
+Tests: `bash tests/ui/run-tests.sh` (good fixture passes, bad fixture blocks with the expected FAIL count, no args exits 2). Logs in tests/ui/logs/.
+Known limits: contrast composites ancestor backgrounds only (overlapping siblings and images need a person); tap size can't see invisible hit-area extensions; focus check compares the element and its parent only; motion lint is a line-by-line text scan.
